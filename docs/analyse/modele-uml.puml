@@ -1,0 +1,211 @@
+@startuml AgriPartage_Modele_UML
+title AgriPartage — Diagramme de classes UML (CUMA du Haut-Limousin)
+skinparam classAttributeIconSize 0
+skinparam nodesep 70
+skinparam ranksep 70
+hide circle
+
+package "Énumérations" {
+  enum StatutReservation {
+    DEMANDEE
+    CONFIRMEE
+    ANNULEE
+  }
+
+  enum UniteFacturation {
+    HEURE
+    HECTARE
+    JOUR
+  }
+
+  enum TypeIntervention {
+    ENTRETIEN_PREVENTIF
+    REPARATION_PANNE
+    REPARATION_CASSE
+  }
+
+  enum EtatMateriel {
+    DISPONIBLE
+    EN_PANNE
+    EN_REVISION
+    REFORME
+  }
+
+  enum StatutFacture {
+    EMISE
+    PAYEE
+    EN_RETARD
+  }
+
+  enum Poste {
+    CHAUFFEUR_MECANICIEN
+    MECANICIEN_ATELIER
+  }
+}
+
+class Exploitation {
+  - id : Long
+  - siret : String
+  - raisonSociale : String
+  - adresse : String
+  - dateAdhesion : LocalDate
+  - partsSociales : int
+  + ajouterMembre(a : Agriculteur) : void
+  + definirRepresentant(a : Agriculteur) : void
+}
+
+class Agriculteur {
+  - id : Long
+  - nom : String
+  - prenom : String
+  - telephone : String
+  - email : String
+}
+
+class CategorieMateriel {
+  - id : Long
+  - libelle : String
+  - uniteFacturation : UniteFacturation
+  + definirTarif(annee : int, tarifHT : BigDecimal) : void
+  + getTarifPourAnnee(annee : int) : BigDecimal
+}
+
+class TarifAnnuel {
+  - id : Long
+  - annee : int
+  - tarifHT : BigDecimal
+}
+
+abstract class Materiel {
+  - id : Long
+  - numeroInventaire : String
+  - designation : String
+  - marque : String
+  - modele : String
+  - dateAchat : LocalDate
+  - prixAchat : BigDecimal
+  - etat : EtatMateriel
+  + coutEntretien(annee : int) : BigDecimal
+}
+
+class Automoteur {
+  - puissanceCh : int
+  - compteurHoraire : BigDecimal
+  - immatriculation : String
+}
+
+class OutilAttele {
+  - largeurTravailM : BigDecimal
+  - puissanceMinCh : int
+}
+
+class Reservation {
+  - id : Long
+  - numeroReservation : String
+  - debut : LocalDateTime
+  - fin : LocalDateTime
+  - dateDemande : LocalDateTime
+  - statut : StatutReservation
+  + chevauche(autre : Reservation) : boolean
+  + confirmer() : void
+  + annuler() : void
+}
+
+class BonDeTravail {
+  - id : Long
+  - numeroBon : String
+  - date : LocalDate
+  - quantite : BigDecimal
+  - commune : String
+  - observations : String
+  - compteurDepart : BigDecimal
+  - compteurRetour : BigDecimal
+  - heuresChauffeur : BigDecimal
+  + montantHT() : BigDecimal
+}
+
+class Salarie {
+  - id : Long
+  - matricule : String
+  - nom : String
+  - prenom : String
+  - dateEmbauche : LocalDate
+  - poste : Poste
+  - tauxHoraire : BigDecimal
+}
+
+class Intervention {
+  - id : Long
+  - numeroFiche : String
+  - date : LocalDate
+  - type : TypeIntervention
+  - dureeHeures : BigDecimal
+  - description : String
+  - franchise : BigDecimal
+  + coutPieces() : BigDecimal
+}
+
+class Piece {
+  - id : Long
+  - referenceFournisseur : String
+  - libelle : String
+  - prixUnitaire : BigDecimal
+  - quantiteStock : int
+}
+
+class LignePiece {
+  - id : Long
+  - quantiteUtilisee : int
+  + sousTotal() : BigDecimal
+}
+
+class Facture {
+  - id : Long
+  - numero : String
+  - annee : int
+  - mois : int
+  - dateEmission : LocalDate
+  - dateEcheance : LocalDate
+  - statut : StatutFacture
+  - datePaiement : LocalDate
+  + ajouterBon(bon : BonDeTravail) : void
+  + totalHT() : BigDecimal
+  + totalTTC() : BigDecimal
+}
+
+' Héritage Matériel
+Materiel <|-- Automoteur
+Materiel <|-- OutilAttele
+
+' Exploitation & Agriculteur
+Exploitation "1 (-exploitation)" *--> "1..* (-membres)" Agriculteur : membres
+Exploitation "0..1" --> "0..1 (-representant)" Agriculteur : représente
+
+' Matériel, Catégorie & Tarifs
+CategorieMateriel "1 (-categorie)" *--> "1..* (-tarifs)" TarifAnnuel : tarife
+Materiel "0..*" --> "1 (-categorie)" CategorieMateriel : catégorie
+Materiel "0..*" --> "1 (-responsable)" Agriculteur : responsable
+
+' Réservations
+Reservation "0..*" --> "1 (-materiel)" Materiel : concerne
+Reservation "0..*" --> "1 (-demandeur)" Agriculteur : demandeur
+
+' Bons de travail
+BonDeTravail "0..*" --> "0..1 (-reservation)" Reservation : issu de
+BonDeTravail "0..*" --> "1 (-exploitation)" Exploitation : imputé à
+BonDeTravail "0..*" --> "1 (-auteur)" Agriculteur : rempli par
+BonDeTravail "0..*" --> "1 (-materiel)" Materiel : utilise
+BonDeTravail "0..*" --> "0..1 (-chauffeur)" Salarie : chauffeur
+
+' Atelier & Pièces
+Intervention "0..*" --> "1 (-materiel)" Materiel : concerne
+Intervention "0..*" --> "1 (-mecanicien)" Salarie : mécanicien
+Intervention "0..*" --> "0..1 (-bonOrigine)" BonDeTravail : suite à casse
+Intervention "1" *--> "0..* (-piecesUtilisees)" LignePiece : utilise
+LignePiece "0..*" --> "1 (-piece)" Piece : référence
+
+' Facturation
+Facture "1 (-facture)" --> "0..* (-bons)" BonDeTravail : regroupe
+Facture "0..1" --> "0..* (-franchises)" Intervention : franchises
+Facture "0..*" --> "1 (-exploitation)" Exploitation : adressée à
+@enduml
