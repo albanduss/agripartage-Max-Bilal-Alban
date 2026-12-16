@@ -1,0 +1,211 @@
+classDiagram
+    direction TB
+
+    class StatutReservation {
+        <<enumeration>>
+        DEMANDEE
+        CONFIRMEE
+        ANNULEE
+    }
+
+    class UniteFacturation {
+        <<enumeration>>
+        HEURE
+        HECTARE
+        JOUR
+    }
+
+    class TypeIntervention {
+        <<enumeration>>
+        ENTRETIEN_PREVENTIF
+        REPARATION_PANNE
+        REPARATION_CASSE
+    }
+
+    class EtatMateriel {
+        <<enumeration>>
+        DISPONIBLE
+        EN_PANNE
+        EN_REVISION
+        REFORME
+    }
+
+    class StatutFacture {
+        <<enumeration>>
+        EMISE
+        PAYEE
+        EN_RETARD
+    }
+
+    class Poste {
+        <<enumeration>>
+        CHAUFFEUR_MECANICIEN
+        MECANICIEN_ATELIER
+    }
+
+    class Exploitation {
+        -Long id
+        -String siret
+        -String raisonSociale
+        -String adresse
+        -LocalDate dateAdhesion
+        -int partsSociales
+        +ajouterMembre(Agriculteur a) void
+        +definirRepresentant(Agriculteur a) void
+    }
+
+    class Agriculteur {
+        -Long id
+        -String nom
+        -String prenom
+        -String telephone
+        -String email
+    }
+
+    class CategorieMateriel {
+        -Long id
+        -String libelle
+        -UniteFacturation uniteFacturation
+        +definirTarif(int annee, BigDecimal tarifHT) void
+        +getTarifPourAnnee(int annee) BigDecimal
+    }
+
+    class TarifAnnuel {
+        -Long id
+        -int annee
+        -BigDecimal tarifHT
+    }
+
+    class Materiel {
+        <<abstract>>
+        -Long id
+        -String numeroInventaire
+        -String designation
+        -String marque
+        -String modele
+        -LocalDate dateAchat
+        -BigDecimal prixAchat
+        -EtatMateriel etat
+        +coutEntretien(int annee) BigDecimal
+    }
+
+    class Automoteur {
+        -int puissanceCh
+        -BigDecimal compteurHoraire
+        -String immatriculation
+    }
+
+    class OutilAttele {
+        -BigDecimal largeurTravailM
+        -int puissanceMinCh
+    }
+
+    class Reservation {
+        -Long id
+        -String numeroReservation
+        -LocalDateTime debut
+        -LocalDateTime fin
+        -LocalDateTime dateDemande
+        -StatutReservation statut
+        +chevauche(Reservation autre) boolean
+        +confirmer() void
+        +annuler() void
+    }
+
+    class BonDeTravail {
+        -Long id
+        -String numeroBon
+        -LocalDate date
+        -BigDecimal quantite
+        -String commune
+        -String observations
+        -BigDecimal compteurDepart
+        -BigDecimal compteurRetour
+        -BigDecimal heuresChauffeur
+        +montantHT() BigDecimal
+    }
+
+    class Salarie {
+        -Long id
+        -String matricule
+        -String nom
+        -String prenom
+        -LocalDate dateEmbauche
+        -Poste poste
+        -BigDecimal tauxHoraire
+    }
+
+    class Intervention {
+        -Long id
+        -String numeroFiche
+        -LocalDate date
+        -TypeIntervention type
+        -BigDecimal dureeHeures
+        -String description
+        -BigDecimal franchise
+        +coutPieces() BigDecimal
+    }
+
+    class Piece {
+        -Long id
+        -String referenceFournisseur
+        -String libelle
+        -BigDecimal prixUnitaire
+        -int quantiteStock
+    }
+
+    class LignePiece {
+        -Long id
+        -int quantiteUtilisee
+        +sousTotal() BigDecimal
+    }
+
+    class Facture {
+        -Long id
+        -String numero
+        -int annee
+        -int mois
+        -LocalDate dateEmission
+        -LocalDate dateEcheance
+        -StatutFacture statut
+        -LocalDate datePaiement
+        +ajouterBon(BonDeTravail bon) void
+        +totalHT() BigDecimal
+        +totalTTC() BigDecimal
+    }
+
+    %% Héritage Matériel
+    Materiel <|-- Automoteur
+    Materiel <|-- OutilAttele
+
+    %% Exploitation & Agriculteur
+    Exploitation "1 (-exploitation)" *-- "1..* (-membres)" Agriculteur : membres
+    Exploitation "0..1" --> "0..1 (-representant)" Agriculteur : représente
+
+    %% Matériel, Catégorie & Tarifs
+    CategorieMateriel "1 (-categorie)" *-- "1..* (-tarifs)" TarifAnnuel : tarife
+    Materiel "0..*" --> "1 (-categorie)" CategorieMateriel : catégorie
+    Materiel "0..*" --> "1 (-responsable)" Agriculteur : responsable
+
+    %% Réservations
+    Reservation "0..*" --> "1 (-materiel)" Materiel : concerne
+    Reservation "0..*" --> "1 (-demandeur)" Agriculteur : demandeur
+
+    %% Bons de travail
+    BonDeTravail "0..*" --> "0..1 (-reservation)" Reservation : issu de
+    BonDeTravail "0..*" --> "1 (-exploitation)" Exploitation : imputé à
+    BonDeTravail "0..*" --> "1 (-auteur)" Agriculteur : rempli par
+    BonDeTravail "0..*" --> "1 (-materiel)" Materiel : utilise
+    BonDeTravail "0..*" --> "0..1 (-chauffeur)" Salarie : chauffeur
+
+    %% Atelier & Pièces
+    Intervention "0..*" --> "1 (-materiel)" Materiel : concerne
+    Intervention "0..*" --> "1 (-mecanicien)" Salarie : mécanicien
+    Intervention "0..*" --> "0..1 (-bonOrigine)" BonDeTravail : suite à casse
+    Intervention "1" *-- "0..* (-piecesUtilisees)" LignePiece : utilise
+    LignePiece "0..*" --> "1 (-piece)" Piece : référence
+
+    %% Facturation
+    Facture "1 (-facture)" --> "0..* (-bons)" BonDeTravail : regroupe
+    Facture "0..1" --> "0..* (-franchises)" Intervention : franchises
+    Facture "0..*" --> "1 (-exploitation)" Exploitation : adressée à
