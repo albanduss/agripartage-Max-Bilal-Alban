@@ -8,6 +8,7 @@ import fr.lns.agripartage.shared.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -90,6 +91,10 @@ public class MaterielService {
         Materiel materiel = trouverMateriel(id);
         materiel.changerEtat(dto.etat());
         return MaterielDTO.fromEntity(materielRepository.save(materiel));
+    }
+
+    public BigDecimal coutEntretien(Long id, int annee) {
+        return trouverMateriel(id).coutEntretien(annee);
     }
 
     public Materiel trouverMateriel(Long id) {

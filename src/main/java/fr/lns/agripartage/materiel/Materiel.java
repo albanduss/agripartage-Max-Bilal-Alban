@@ -1,11 +1,13 @@
 package fr.lns.agripartage.materiel;
 
 import fr.lns.agripartage.agriculteur.Agriculteur;
+import fr.lns.agripartage.atelier.Intervention;
 import fr.lns.agripartage.categorie.CategorieMateriel;
 import fr.lns.agripartage.reservation.Reservation;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -53,6 +55,9 @@ public abstract class Materiel {
 
     @OneToMany(mappedBy = "materiel")
     private List<Reservation> reservations = new ArrayList<>();
+
+    @OneToMany(mappedBy = "materiel")
+    private List<Intervention> interventions = new ArrayList<>();
 
     protected Materiel() {
     }
@@ -173,6 +178,24 @@ public abstract class Materiel {
         if (reservation != null && !reservations.contains(reservation)) {
             reservations.add(reservation);
         }
+    }
+
+    public List<Intervention> getInterventions() {
+        return Collections.unmodifiableList(interventions);
+    }
+
+    public void ajouterIntervention(Intervention intervention) {
+        if (intervention != null && !interventions.contains(intervention)) {
+            interventions.add(intervention);
+        }
+    }
+
+    public BigDecimal coutEntretien(int annee) {
+        return interventions.stream()
+                .filter(i -> i.getDateIntervention().getYear() == annee)
+                .map(Intervention::coutPieces)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     @Override

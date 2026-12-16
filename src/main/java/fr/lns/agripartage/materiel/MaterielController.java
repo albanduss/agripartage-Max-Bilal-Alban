@@ -6,7 +6,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 @Tag(name = "Matériels", description = "Gestion du parc matériel (automoteurs et outils attelés - section 1.3)")
 @RestController
@@ -52,5 +54,12 @@ public class MaterielController {
     @PutMapping("/{id}/etat")
     public MaterielDTO changerEtat(@PathVariable Long id, @Valid @RequestBody ChangerEtatMaterielDTO dto) {
         return materielService.changerEtat(id, dto);
+    }
+
+    @Operation(summary = "Calculer le coût annuel des pièces d'entretien d'un matériel")
+    @GetMapping("/{id}/cout-entretien")
+    public Map<String, Object> coutEntretien(@PathVariable Long id, @RequestParam int annee) {
+        BigDecimal cout = materielService.coutEntretien(id, annee);
+        return Map.of("materielId", id, "annee", annee, "coutPieces", cout);
     }
 }
