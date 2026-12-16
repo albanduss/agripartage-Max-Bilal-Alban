@@ -1,0 +1,17 @@
+package fr.lns.agripartage.materiel;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface MaterielRepository extends JpaRepository<Materiel, Long> {
+
+    Optional<Materiel> findByNumInventaire(String numInventaire);
+
+    boolean existsByNumInventaire(String numInventaire);
+
+    List<Materiel> findByEtat(EtatMateriel etat);
+
+    List<Materiel> findByCategorieId(Long categorieId);
+}
