@@ -2,6 +2,7 @@ package fr.lns.agripartage.bondetravail;
 
 import fr.lns.agripartage.agriculteur.Agriculteur;
 import fr.lns.agripartage.exploitation.Exploitation;
+import fr.lns.agripartage.facture.Facture;
 import fr.lns.agripartage.materiel.Automoteur;
 import fr.lns.agripartage.materiel.Materiel;
 import fr.lns.agripartage.reservation.Reservation;
@@ -65,6 +66,10 @@ public class BonDeTravail {
 
     @Column(precision = 5, scale = 2)
     private BigDecimal heuresChauffeur;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "facture_id")
+    private Facture facture;
 
     protected BonDeTravail() {
     }
@@ -220,6 +225,14 @@ public class BonDeTravail {
 
     public BigDecimal getHeuresChauffeur() {
         return heuresChauffeur;
+    }
+
+    public Facture getFacture() {
+        return facture;
+    }
+
+    public void setFactureInternal(Facture facture) {
+        this.facture = facture;
     }
 
     @Override

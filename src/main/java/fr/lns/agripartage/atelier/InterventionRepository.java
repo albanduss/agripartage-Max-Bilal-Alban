@@ -10,5 +10,7 @@ public interface InterventionRepository extends JpaRepository<Intervention, Long
 
     List<Intervention> findByTypeIntervention(TypeIntervention typeIntervention);
 
+    List<Intervention> findByTypeInterventionAndFactureIsNullAndBonOrigineExploitationId(TypeIntervention typeIntervention, Long exploitationId);
+
     boolean existsByNumIntervention(String numIntervention);
 }

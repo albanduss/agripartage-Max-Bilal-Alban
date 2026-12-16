@@ -13,5 +13,7 @@ public interface BonDeTravailRepository extends JpaRepository<BonDeTravail, Long
 
     List<BonDeTravail> findByExploitationIdAndDateUtilisationBetween(Long exploitationId, LocalDate debut, LocalDate fin);
 
+    List<BonDeTravail> findByExploitationIdAndFactureIsNullAndDateUtilisationBetween(Long exploitationId, LocalDate debut, LocalDate fin);
+
     boolean existsByNumBon(String numBon);
 }
