@@ -1,0 +1,106 @@
+package fr.lns.agripartage.bondetravail;
+
+import fr.lns.agripartage.agriculteur.Agriculteur;
+import fr.lns.agripartage.agriculteur.AgriculteurService;
+import fr.lns.agripartage.exploitation.Exploitation;
+import fr.lns.agripartage.exploitation.ExploitationService;
+import fr.lns.agripartage.materiel.Automoteur;
+import fr.lns.agripartage.materiel.Materiel;
+import fr.lns.agripartage.materiel.MaterielService;
+import fr.lns.agripartage.reservation.Reservation;
+import fr.lns.agripartage.reservation.ReservationService;
+import fr.lns.agripartage.salarie.Salarie;
+import fr.lns.agripartage.salarie.SalarieService;
+import fr.lns.agripartage.shared.exception.ResourceNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@Transactional(readOnly = true)
+public class BonDeTravailService {
+
+    private final BonDeTravailRepository bonDeTravailRepository;
+    private final ExploitationService exploitationService;
+    private final AgriculteurService agriculteurService;
+    private final MaterielService materielService;
+    private final ReservationService reservationService;
+    private final SalarieService salarieService;
+
+    public BonDeTravailService(
+            BonDeTravailRepository bonDeTravailRepository,
+            ExploitationService exploitationService,
+            AgriculteurService agriculteurService,
+            MaterielService materielService,
+            ReservationService reservationService,
+            SalarieService salarieService
+    ) {
+        this.bonDeTravailRepository = bonDeTravailRepository;
+        this.exploitationService = exploitationService;
+        this.agriculteurService = agriculteurService;
+        this.materielService = materielService;
+        this.reservationService = reservationService;
+        this.salarieService = salarieService;
+    }
+
+    public List<BonDeTravailDTO> lister(Long exploitationId, Long materielId) {
+        List<BonDeTravail> bons;
+        if (exploitationId != null) {
+            bons = bonDeTravailRepository.findByExploitationIdOrderByDateUtilisationDesc(exploitationId);
+        } else if (materielId != null) {
+            bons = bonDeTravailRepository.findByMaterielIdOrderByDateUtilisationDesc(materielId);
+        } else {
+            bons = bonDeTravailRepository.findAll();
+        }
+        return bons.stream().map(BonDeTravailDTO::fromEntity).toList();
+    }
+
+    public BonDeTravailDTO consulter(Long id) {
+        return BonDeTravailDTO.fromEntity(trouverBon(id));
+    }
+
+    @Transactional
+    public BonDeTravailDTO creer(CreerBonDeTravailDTO dto) {
+        String num = dto.numBon().trim().toUpperCase();
+        if (bonDeTravailRepository.existsByNumBon(num)) {
+            throw new IllegalStateException("Un bon de travail avec ce numéro existe déjà : " + num);
+        }
+        Exploitation exploitation = exploitationService.trouverExploitation(dto.exploitationId());
+        Agriculteur auteur = agriculteurService.trouverAgriculteur(dto.auteurId());
+        Materiel materiel = materielService.trouverMateriel(dto.materielId());
+        Reservation reservation = dto.reservationId() != null
+                ? reservationService.trouverReservation(dto.reservationId())
+                : null;
+        Salarie chauffeur = dto.chauffeurId() != null
+                ? salarieService.trouverSalarie(dto.chauffeurId())
+                : null;
+
+        BonDeTravail bon = new BonDeTravail(
+                num,
+                dto.dateUtilisation(),
+                exploitation,
+                auteur,
+                materiel,
+                reservation,
+                dto.quantiteRealisee(),
+                dto.commune(),
+                dto.observations(),
+                dto.compteurDepart(),
+                dto.compteurRetour(),
+                chauffeur,
+                dto.heuresChauffeur()
+        );
+
+        if (materiel instanceof Automoteur auto && dto.compteurRetour().compareTo(auto.getCompteurHoraire()) > 0) {
+            auto.mettreAJourCompteur(dto.compteurRetour());
+        }
+
+        return BonDeTravailDTO.fromEntity(bonDeTravailRepository.save(bon));
+    }
+
+    public BonDeTravail trouverBon(Long id) {
+        return bonDeTravailRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Bon de travail introuvable : " + id));
+    }
+}

@@ -1,12 +1,16 @@
 package fr.lns.agripartage.reservation;
 
 import fr.lns.agripartage.agriculteur.Agriculteur;
+import fr.lns.agripartage.bondetravail.BonDeTravail;
 import fr.lns.agripartage.exploitation.Exploitation;
 import fr.lns.agripartage.materiel.Materiel;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 @Entity
@@ -44,6 +48,9 @@ public class Reservation {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "demandeur_id", nullable = false)
     private Agriculteur demandeur;
+
+    @OneToMany(mappedBy = "reservation")
+    private List<BonDeTravail> bons = new ArrayList<>();
 
     protected Reservation() {
     }
@@ -114,7 +121,20 @@ public class Reservation {
         if (this.statutReservation == StatutReservation.ANNULEE) {
             throw new IllegalStateException("Cette réservation est déjà annulée.");
         }
+        if (!this.bons.isEmpty()) {
+            throw new IllegalStateException("Impossible d'annuler une réservation ayant déjà donné lieu à un bon de travail.");
+        }
         this.statutReservation = StatutReservation.ANNULEE;
+    }
+
+    public List<BonDeTravail> getBons() {
+        return Collections.unmodifiableList(bons);
+    }
+
+    public void ajouterBonDeTravail(BonDeTravail bon) {
+        if (bon != null && !bons.contains(bon)) {
+            bons.add(bon);
+        }
     }
 
     public Long getId() {
