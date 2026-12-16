@@ -1,6 +1,7 @@
 package fr.lns.agripartage.atelier;
 
 import fr.lns.agripartage.bondetravail.BonDeTravail;
+import fr.lns.agripartage.facture.Facture;
 import fr.lns.agripartage.materiel.Materiel;
 import fr.lns.agripartage.salarie.Salarie;
 import jakarta.persistence.*;
@@ -51,6 +52,10 @@ public class Intervention {
 
     @Column(precision = 8, scale = 2)
     private BigDecimal montantFranchise;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "facture_id")
+    private Facture facture;
 
     @OneToMany(mappedBy = "intervention", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LignePiece> piecesUtilisees = new ArrayList<>();
@@ -178,6 +183,14 @@ public class Intervention {
 
     public BigDecimal getMontantFranchise() {
         return montantFranchise;
+    }
+
+    public Facture getFacture() {
+        return facture;
+    }
+
+    public void setFactureInternal(Facture facture) {
+        this.facture = facture;
     }
 
     public List<LignePiece> getPiecesUtilisees() {
