@@ -1,5 +1,19 @@
+%%{init: {
+  "theme": "neutral",
+  "themeVariables": {
+    "fontFamily": "Segoe UI, Arial, sans-serif",
+    "fontSize": "14px",
+    "edgeLabelBackground": "#ffffff"
+  },
+  "themeCSS": ".edgeLabel .labelBkg, .edgeLabel rect { fill: #ffffff !important; background-color: #ffffff !important; opacity: 1 !important; }",
+  "class": {
+    "diagramPadding": 24,
+    "nodeSpacing": 40,
+    "rankSpacing": 65
+  }
+}}%%
 classDiagram
-    direction TB
+    direction LR
 
     class StatutReservation {
         <<enumeration>>
@@ -146,18 +160,18 @@ classDiagram
         +coutPieces() BigDecimal
     }
 
+    class LignePiece {
+        -Long id
+        -int quantiteUtilisee
+        +sousTotal() BigDecimal
+    }
+
     class Piece {
         -Long id
         -String referenceFournisseur
         -String libelle
         -BigDecimal prixUnitaire
         -int quantiteStock
-    }
-
-    class LignePiece {
-        -Long id
-        -int quantiteUtilisee
-        +sousTotal() BigDecimal
     }
 
     class Facture {
@@ -178,34 +192,34 @@ classDiagram
     Materiel <|-- Automoteur
     Materiel <|-- OutilAttele
 
-    %% Exploitation & Agriculteur
-    Exploitation "1 (-exploitation)" *-- "1..* (-membres)" Agriculteur : membres
-    Exploitation "0..1" --> "0..1 (-representant)" Agriculteur : représente
+    %% Adhérents
+    Exploitation "1" *-- "1..*" Agriculteur : membres
+    Exploitation "0..1" --> "0..1" Agriculteur : représente
 
-    %% Matériel, Catégorie & Tarifs
-    CategorieMateriel "1 (-categorie)" *-- "1..* (-tarifs)" TarifAnnuel : tarife
-    Materiel "0..*" --> "1 (-categorie)" CategorieMateriel : catégorie
-    Materiel "0..*" --> "1 (-responsable)" Agriculteur : responsable
+    %% Matériel & Tarifs
+    CategorieMateriel "1" *-- "1..*" TarifAnnuel : tarife
+    Materiel "0..*" --> "1" CategorieMateriel : catégorie
+    Materiel "0..*" --> "1" Agriculteur : responsable
 
     %% Réservations
-    Reservation "0..*" --> "1 (-materiel)" Materiel : concerne
-    Reservation "0..*" --> "1 (-demandeur)" Agriculteur : demandeur
+    Reservation "0..*" --> "1" Materiel : concerne
+    Reservation "0..*" --> "1" Agriculteur : demandeur
 
     %% Bons de travail
-    BonDeTravail "0..*" --> "0..1 (-reservation)" Reservation : issu de
-    BonDeTravail "0..*" --> "1 (-exploitation)" Exploitation : imputé à
-    BonDeTravail "0..*" --> "1 (-auteur)" Agriculteur : rempli par
-    BonDeTravail "0..*" --> "1 (-materiel)" Materiel : utilise
-    BonDeTravail "0..*" --> "0..1 (-chauffeur)" Salarie : chauffeur
+    BonDeTravail "0..*" --> "0..1" Reservation : issu de
+    BonDeTravail "0..*" --> "1" Exploitation : imputé à
+    BonDeTravail "0..*" --> "1" Agriculteur : rempli par
+    BonDeTravail "0..*" --> "1" Materiel : utilise
+    BonDeTravail "0..*" --> "0..1" Salarie : chauffeur
 
     %% Atelier & Pièces
-    Intervention "0..*" --> "1 (-materiel)" Materiel : concerne
-    Intervention "0..*" --> "1 (-mecanicien)" Salarie : mécanicien
-    Intervention "0..*" --> "0..1 (-bonOrigine)" BonDeTravail : suite à casse
-    Intervention "1" *-- "0..* (-piecesUtilisees)" LignePiece : utilise
-    LignePiece "0..*" --> "1 (-piece)" Piece : référence
+    Intervention "0..*" --> "1" Materiel : porte sur
+    Intervention "0..*" --> "1" Salarie : mécanicien
+    Intervention "0..*" --> "0..1" BonDeTravail : suite à casse
+    Intervention "1" *-- "0..*" LignePiece : consomme
+    LignePiece "0..*" --> "1" Piece : pièce
 
     %% Facturation
-    Facture "1 (-facture)" --> "0..* (-bons)" BonDeTravail : regroupe
-    Facture "0..1" --> "0..* (-franchises)" Intervention : franchises
-    Facture "0..*" --> "1 (-exploitation)" Exploitation : adressée à
+    Facture "1" --> "0..*" BonDeTravail : regroupe
+    Facture "0..1" --> "0..*" Intervention : franchises
+    Facture "0..*" --> "1" Exploitation : adressée à
