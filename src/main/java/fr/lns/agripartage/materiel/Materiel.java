@@ -2,10 +2,14 @@ package fr.lns.agripartage.materiel;
 
 import fr.lns.agripartage.agriculteur.Agriculteur;
 import fr.lns.agripartage.categorie.CategorieMateriel;
+import fr.lns.agripartage.reservation.Reservation;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 @Entity
@@ -46,6 +50,9 @@ public abstract class Materiel {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "responsable_id", nullable = false)
     private Agriculteur responsable;
+
+    @OneToMany(mappedBy = "materiel")
+    private List<Reservation> reservations = new ArrayList<>();
 
     protected Materiel() {
     }
@@ -156,6 +163,16 @@ public abstract class Materiel {
 
     public Agriculteur getResponsable() {
         return responsable;
+    }
+
+    public List<Reservation> getReservations() {
+        return Collections.unmodifiableList(reservations);
+    }
+
+    public void ajouterReservation(Reservation reservation) {
+        if (reservation != null && !reservations.contains(reservation)) {
+            reservations.add(reservation);
+        }
     }
 
     @Override
