@@ -32,6 +32,16 @@ class ApiWorkflowIntegrationTest {
     }
 
     @Test
+    void autoriseRequetePreflightCorsPourFrontWeb() throws Exception {
+        mockMvc.perform(options("/api/exploitations")
+                        .header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "Content-Type"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+    }
+
+    @Test
     void rejetteRequeteInvalideAvec400EtRessourceInconnueAvec404() throws Exception {
         String siretInvalide = """
                 {

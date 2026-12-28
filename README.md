@@ -47,6 +47,14 @@ Le projet est organisé **par rubrique du dictionnaire des données** (`package-
 * `1.9 facture/` : `Facture`, `StatutFacture`
 * `shared/` : `OpenApiConfig`, `GlobalExceptionHandler`, `ResourceNotFoundException`, `ApiErrorResponse`
 
+### Justification du passage en architecture `package-by-feature` et couche API
+
+Le cahier des charges initial (Lot 1) ciblait uniquement la couche modèle (`fr.lns.agripartage.model`). L'équipe a choisi de structurer directement le dépôt en **architecture par features** (alignée sur le dictionnaire des données `1.1` à `1.9`) en y intégrant les couches *Repository*, *Service*, *Controller REST*, *OpenAPI* et *CORS* (`CorsConfig`), afin d'enchaîner immédiatement sur le développement de l'interface web tout en conservant l'intégralité des règles métier et tests exigés.
+
+### Documentation d'analyse et de sécurité
+* **Analyse des données :** [`docs/analyse/`](docs/analyse/) (dictionnaire des données, règles de gestion, diagramme UML Mermaid `.mmd`/`.png`, note de justification, anomalies Annexe 2).
+* **Sécurisation de la forge :** [`docs/SECURITE-FORGE.md`](docs/SECURITE-FORGE.md).
+
 ### Justification de la stratégie d'héritage JPA (`Materiel`)
 
 La classe abstraite `Materiel` utilise `@Inheritance(strategy = InheritanceType.JOINED)` pour ses deux spécialisations `Automoteur` et `OutilAttele` :
