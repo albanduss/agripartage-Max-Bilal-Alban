@@ -100,3 +100,13 @@ mvn -B verify
 # Puis ouvrir Swagger UI : http://localhost:8080/swagger-ui.html
 mvn spring-boot:run
 ```
+
+### 🌐 Interface Web React (`frontend/`)
+
+Prérequis : **Node.js 22 LTS** (ou supérieur).
+
+```bash
+cd frontend
+npm install   # à faire une seule fois
+npm run dev   # ouvre http://localhost:5173
+```
