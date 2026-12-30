@@ -45,7 +45,10 @@ public class InterventionService {
         } else {
             interventions = interventionRepository.findAll();
         }
-        return interventions.stream().map(InterventionDTO::fromEntity).toList();
+        return interventions.stream()
+                .filter(i -> type == null || i.getTypeIntervention() == type)
+                .map(InterventionDTO::fromEntity)
+                .toList();
     }
 
     public InterventionDTO consulter(Long id) {

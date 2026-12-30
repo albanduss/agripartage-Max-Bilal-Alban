@@ -3,10 +3,12 @@ package fr.lns.agripartage.materiel;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -28,6 +30,16 @@ public class MaterielController {
             @RequestParam(required = false) Long categorieId
     ) {
         return materielService.lister(etat, categorieId);
+    }
+
+    @Operation(summary = "Lister les matériels disponibles (sans chevauchement confirmé) sur un créneau donné")
+    @GetMapping("/disponibles")
+    public List<MaterielDTO> listerDisponibles(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime debut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fin,
+            @RequestParam(required = false) Long categorieId
+    ) {
+        return materielService.listerDisponibles(debut, fin, categorieId);
     }
 
     @Operation(summary = "Consulter un matériel par son identifiant")

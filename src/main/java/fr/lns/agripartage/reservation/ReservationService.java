@@ -40,7 +40,11 @@ public class ReservationService {
         } else {
             reservations = reservationRepository.findAll();
         }
-        return reservations.stream().map(ReservationDTO::fromEntity).toList();
+        return reservations.stream()
+                .filter(r -> exploitationId == null || r.getExploitation().getId().equals(exploitationId))
+                .filter(r -> statut == null || r.getStatutReservation() == statut)
+                .map(ReservationDTO::fromEntity)
+                .toList();
     }
 
     public ReservationDTO consulter(Long id) {
