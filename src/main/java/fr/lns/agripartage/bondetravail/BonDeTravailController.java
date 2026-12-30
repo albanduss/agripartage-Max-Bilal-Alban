@@ -19,13 +19,15 @@ public class BonDeTravailController {
         this.bonDeTravailService = bonDeTravailService;
     }
 
-    @Operation(summary = "Lister les bons de travail (filtres optionnels par exploitation ou matériel)")
+    @Operation(summary = "Lister les bons de travail (filtres optionnels par exploitation, matériel, non facturés ou période AAAA-MM)")
     @GetMapping
     public List<BonDeTravailDTO> lister(
             @RequestParam(required = false) Long exploitationId,
-            @RequestParam(required = false) Long materielId
+            @RequestParam(required = false) Long materielId,
+            @RequestParam(required = false) Boolean nonFactures,
+            @RequestParam(required = false) String periode
     ) {
-        return bonDeTravailService.lister(exploitationId, materielId);
+        return bonDeTravailService.lister(exploitationId, materielId, nonFactures, periode);
     }
 
     @Operation(summary = "Consulter un bon de travail par son identifiant")
