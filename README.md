@@ -78,18 +78,25 @@ La classe abstraite `Materiel` utilise `@Inheritance(strategy = InheritanceType.
 
 ---
 
-## 🚀 Compilation, exécution et documentation Swagger
+## 🚀 Compilation, base PostgreSQL et exécution
 
-Copier `.env.example` vers `.env` si vous utilisez une base externe (par défaut, H2 en mémoire est configurée sans identifiant sensible dans le code).
+Par défaut (sans `.env`), l'application démarre avec H2 en mémoire pour les tests. Pour utiliser **PostgreSQL** via Docker Compose avec le jeu de données initial de l'Annexe 2 :
 
 ```bash
-# Cloner le dépôt
+# 1. Cloner le dépôt
 git clone https://github.com/albanduss/agripartage-Max-Bilal-Alban.git
 cd agripartage-Max-Bilal-Alban
 
-# Compiler le projet et exécuter l'ensemble des tests (unitaires, @DataJpaTest et MockMvc)
+# 2. Copier .env.example vers .env et renseigner DB_PASSWORD (ex. agripartage_dev en local)
+cp .env.example .env
+
+# 3. Démarrer PostgreSQL en arrière-plan
+docker compose up -d
+
+# 4. Compiler le projet et exécuter l'ensemble des tests (H2 en mémoire)
 mvn -B verify
 
-# Lancer l'API en local puis ouvrir Swagger UI : http://localhost:8080/swagger-ui.html
+# 5. Lancer l'API (crée les tables et peuple automatiquement l'Annexe 2 au 1er démarrage)
+# Puis ouvrir Swagger UI : http://localhost:8080/swagger-ui.html
 mvn spring-boot:run
 ```
