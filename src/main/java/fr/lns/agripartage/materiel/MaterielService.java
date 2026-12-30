@@ -4,12 +4,17 @@ import fr.lns.agripartage.agriculteur.Agriculteur;
 import fr.lns.agripartage.agriculteur.AgriculteurService;
 import fr.lns.agripartage.categorie.CategorieMateriel;
 import fr.lns.agripartage.categorie.CategorieMaterielService;
+import fr.lns.agripartage.reservation.ReservationRepository;
+import fr.lns.agripartage.reservation.StatutReservation;
 import fr.lns.agripartage.shared.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -18,15 +23,18 @@ public class MaterielService {
     private final MaterielRepository materielRepository;
     private final CategorieMaterielService categorieService;
     private final AgriculteurService agriculteurService;
+    private final ReservationRepository reservationRepository;
 
     public MaterielService(
             MaterielRepository materielRepository,
             CategorieMaterielService categorieService,
-            AgriculteurService agriculteurService
+            AgriculteurService agriculteurService,
+            ReservationRepository reservationRepository
     ) {
         this.materielRepository = materielRepository;
         this.categorieService = categorieService;
         this.agriculteurService = agriculteurService;
+        this.reservationRepository = reservationRepository;
     }
 
     public List<MaterielDTO> lister(EtatMateriel etat, Long categorieId) {
@@ -40,6 +48,22 @@ public class MaterielService {
         }
         return materiels.stream()
                 .filter(m -> categorieId == null || m.getCategorie().getId().equals(categorieId))
+                .map(MaterielDTO::fromEntity)
+                .toList();
+    }
+
+    public List<MaterielDTO> listerDisponibles(LocalDateTime debut, LocalDateTime fin, Long categorieId) {
+        if (debut == null || fin == null || !fin.isAfter(debut)) {
+            throw new IllegalArgumentException("La date de fin doit être strictement postérieure à la date de début.");
+        }
+        Set<Long> materielsOccupes = reservationRepository.findByStatutReservation(StatutReservation.CONFIRMEE).stream()
+                .filter(r -> debut.isBefore(r.getDateFin()) && r.getDateDebut().isBefore(fin))
+                .map(r -> r.getMateriel().getId())
+                .collect(Collectors.toSet());
+
+        return materielRepository.findByEtat(EtatMateriel.DISPONIBLE).stream()
+                .filter(m -> categorieId == null || m.getCategorie().getId().equals(categorieId))
+                .filter(m -> !materielsOccupes.contains(m.getId()))
                 .map(MaterielDTO::fromEntity)
                 .toList();
     }
