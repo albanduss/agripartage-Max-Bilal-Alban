@@ -54,7 +54,10 @@ public class FactureService {
         } else {
             factures = factureRepository.findAll();
         }
-        return factures.stream().map(FactureDTO::fromEntity).toList();
+        return factures.stream()
+                .filter(f -> statut == null || f.getStatut() == statut)
+                .map(FactureDTO::fromEntity)
+                .toList();
     }
 
     public FactureDTO consulter(Long id) {
