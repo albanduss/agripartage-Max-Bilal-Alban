@@ -15,6 +15,8 @@ import fr.lns.agripartage.shared.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 @Service
@@ -45,15 +47,43 @@ public class BonDeTravailService {
     }
 
     public List<BonDeTravailDTO> lister(Long exploitationId, Long materielId) {
+        return lister(exploitationId, materielId, null, null);
+    }
+
+    public List<BonDeTravailDTO> lister(Long exploitationId, Long materielId, Boolean nonFactures, String periode) {
+        YearMonth mois = parserPeriode(periode);
+        boolean seulementNonFactures = Boolean.TRUE.equals(nonFactures);
+
         List<BonDeTravail> bons;
-        if (exploitationId != null) {
+        if (exploitationId != null && seulementNonFactures) {
+            bons = bonDeTravailRepository.findByExploitationIdAndFactureIsNullOrderByDateUtilisationDesc(exploitationId);
+        } else if (exploitationId != null) {
             bons = bonDeTravailRepository.findByExploitationIdOrderByDateUtilisationDesc(exploitationId);
         } else if (materielId != null) {
             bons = bonDeTravailRepository.findByMaterielIdOrderByDateUtilisationDesc(materielId);
+        } else if (seulementNonFactures) {
+            bons = bonDeTravailRepository.findByFactureIsNullOrderByDateUtilisationDesc();
         } else {
             bons = bonDeTravailRepository.findAll();
         }
-        return bons.stream().map(BonDeTravailDTO::fromEntity).toList();
+
+        return bons.stream()
+                .filter(b -> materielId == null || b.getMateriel().getId().equals(materielId))
+                .filter(b -> !seulementNonFactures || b.getFacture() == null)
+                .filter(b -> mois == null || YearMonth.from(b.getDateUtilisation()).equals(mois))
+                .map(BonDeTravailDTO::fromEntity)
+                .toList();
+    }
+
+    private YearMonth parserPeriode(String periode) {
+        if (periode == null || periode.isBlank()) {
+            return null;
+        }
+        try {
+            return YearMonth.parse(periode.trim());
+        } catch (DateTimeParseException ex) {
+            throw new IllegalArgumentException("Format de période invalide (attendu AAAA-MM) : " + periode);
+        }
     }
 
     public BonDeTravailDTO consulter(Long id) {

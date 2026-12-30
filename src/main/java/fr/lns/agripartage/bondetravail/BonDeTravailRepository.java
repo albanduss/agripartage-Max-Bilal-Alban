@@ -9,6 +9,10 @@ public interface BonDeTravailRepository extends JpaRepository<BonDeTravail, Long
 
     List<BonDeTravail> findByExploitationIdOrderByDateUtilisationDesc(Long exploitationId);
 
+    List<BonDeTravail> findByExploitationIdAndFactureIsNullOrderByDateUtilisationDesc(Long exploitationId);
+
+    List<BonDeTravail> findByFactureIsNullOrderByDateUtilisationDesc();
+
     List<BonDeTravail> findByMaterielIdOrderByDateUtilisationDesc(Long materielId);
 
     List<BonDeTravail> findByExploitationIdAndDateUtilisationBetween(Long exploitationId, LocalDate debut, LocalDate fin);
