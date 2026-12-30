@@ -38,7 +38,10 @@ public class MaterielService {
         } else {
             materiels = materielRepository.findAll();
         }
-        return materiels.stream().map(MaterielDTO::fromEntity).toList();
+        return materiels.stream()
+                .filter(m -> categorieId == null || m.getCategorie().getId().equals(categorieId))
+                .map(MaterielDTO::fromEntity)
+                .toList();
     }
 
     public MaterielDTO consulter(Long id) {
