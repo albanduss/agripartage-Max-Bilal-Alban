@@ -90,7 +90,7 @@ cd agripartage-Max-Bilal-Alban
 # 2. Copier .env.example vers .env et renseigner DB_PASSWORD (ex. agripartage_dev en local)
 cp .env.example .env
 
-# 3. Démarrer PostgreSQL en arrière-plan
+# 3. Démarrer PostgreSQL et Adminer (interface web BDD sur http://localhost:8081)
 docker compose up -d
 
 # 4. Compiler le projet et exécuter l'ensemble des tests (H2 en mémoire)
