@@ -17,17 +17,21 @@ services:
       timeout: 5s
       retries: 10
 
-  adminer:
-    image: adminer:4
-    container_name: agripartage-adminer
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: agripartage-pgadmin
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     ports:
-      - "8081:8080"
+      - "5050:80"
     environment:
-      ADMINER_DEFAULT_SERVER: postgres
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@agripartage.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-agripartage_dev}
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
 
 volumes:
   pgdata:
+  pgadmin_data:
