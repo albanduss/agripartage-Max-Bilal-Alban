@@ -17,7 +17,7 @@ jobs:
         working-directory: api
     steps:
       - name: Checkout du dépôt
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Installer Java 21
         uses: actions/setup-java@v4
@@ -37,7 +37,7 @@ jobs:
         working-directory: web
     steps:
       - name: Checkout du dépôt
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Installer Node.js 22
         uses: actions/setup-node@v4
