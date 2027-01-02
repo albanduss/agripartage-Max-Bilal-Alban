@@ -32,20 +32,15 @@ Le module **AgriPartage (Couche Modèle)** répond aux besoins métiers suivants
 
 ---
 
-## 🏗️ Architecture par features (alignée sur le Dictionnaire des données)
+## 🏗️ Architecture du dépôt (`api/` + `web/`)
 
-Le projet est organisé **par rubrique du dictionnaire des données** (`package-by-feature`) sous `fr.lns.agripartage` : chaque package regroupe ses entités JPA, énumérations, repositories, DTOs (`record`), services et contrôleurs REST :
-
-* `1.1 exploitation/` : `Exploitation`, `FormeJuridique` (`EI`, `GAEC`, `EARL`, `SCEA`)
-* `1.2 agriculteur/` : `Agriculteur`
-* `1.3 materiel/` : `Materiel` (`abstract`), `Automoteur`, `OutilAttele`, `EtatMateriel`
-* `1.4 categorie/` : `CategorieMateriel`, `TarifAnnuel`, `UniteFacturation`
-* `1.5 reservation/` : `Reservation`, `StatutReservation`
-* `1.6 bondetravail/` : `BonDeTravail`
-* `1.7 salarie/` : `Salarie`, `Poste`
-* `1.8 atelier/` : `Intervention`, `TypeIntervention`, `Piece`, `LignePiece`
-* `1.9 facture/` : `Facture`, `StatutFacture`
-* `shared/` : `OpenApiConfig`, `GlobalExceptionHandler`, `ResourceNotFoundException`, `ApiErrorResponse`
+Le dépôt est organisé en monorepo clair :
+* `api/` : backend Spring Boot 3.4 / Java 21 (`pom.xml`, `mvnw`, `src/`)
+  * `fr.lns.agripartage.model.enums` : les 7 énumérations métier
+  * `fr.lns.agripartage.common` : configuration (`CorsConfig`, `OpenApiConfig`, `Annexe2DataSeeder`) et exceptions globales
+  * `fr.lns.agripartage.features.*` : `adherents/`, `materiel/`, `reservations/`, `bons/`, `atelier/`, `facturation/`, `dashboard/` (chacun structuré en `controller/`, `dto/`, `model/`, `repository/`, `service/`)
+* `web/` : frontend React + TypeScript + Vite + Tailwind CSS (`src/features/`, `src/components/`, `src/lib/`, `src/types/`)
+* `docs/` : analyse des données (`docs/analyse/`) et preuves de sécurisation de la forge (`docs/SECURITE-FORGE.md`)
 
 ### Justification du passage en architecture `package-by-feature` et couche API
 
@@ -93,20 +88,21 @@ cp .env.example .env
 # 3. Démarrer PostgreSQL et pgAdmin 4 (interface web PostgreSQL sur http://localhost:5050)
 docker compose up -d
 
-# 4. Compiler le projet et exécuter l'ensemble des tests (H2 en mémoire)
-mvn -B verify
+# 4. Compiler l'API et exécuter l'ensemble des tests (H2 en mémoire)
+cd api
+.\mvnw -B verify
 
 # 5. Lancer l'API (crée les tables et peuple automatiquement l'Annexe 2 au 1er démarrage)
 # Puis ouvrir Swagger UI : http://localhost:8080/swagger-ui.html
-mvn spring-boot:run
+.\mvnw spring-boot:run
 ```
 
-### 🌐 Interface Web React (`frontend/`)
+### 🌐 Interface Web React (`web/`)
 
 Prérequis : **Node.js 22 LTS** (ou supérieur).
 
 ```bash
-cd frontend
+cd web
 npm install   # à faire une seule fois
 npm run dev   # ouvre http://localhost:5173
 ```
